@@ -40,7 +40,8 @@ Thumbs.db
 coverage/
 .nyc_output/
 
-# Base de datos específica
+# Base de datos específica y respaldos locales
 gestienda.db
 *.sqlite
 *.sqlite3
+respaldos-gestienda/
