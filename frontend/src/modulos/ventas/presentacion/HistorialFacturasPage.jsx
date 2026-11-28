@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, CircleHelp,
-  FileSearch, FileText, LoaderCircle, Printer, ReceiptText, RefreshCw,
+  ExternalLink, FileSearch, FileText, LoaderCircle, Printer, ReceiptText, RefreshCw,
   Search, ShoppingBag, X
 } from 'lucide-react';
 import { listarFacturas, consultarFactura } from '../servicios/consultaFacturasService';
@@ -221,9 +221,21 @@ export function HistorialFacturasPage() {
           <h1>Historial de facturas</h1>
           <p>Consulta comprobantes guardados, visualiza los productos y prepara una reimpresión.</p>
         </div>
-        <button type="button" className="fh-refresh" onClick={() => setRevision(r => r+1)} disabled={cargando}>
-          <RefreshCw size={17} className={cargando ? 'fh-rotate' : ''}/> Actualizar
-        </button>
+        <div className="fh-header-actions">
+          <a
+            href="https://catalogo-vpfe.dian.gov.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fh-dian-button"
+            title="Ir al portal oficial de Facturación Electrónica de la DIAN (Abre en una nueva pestaña)"
+          >
+            <ExternalLink size={16} aria-hidden="true" />
+            <span>Factura Electrónica DIAN</span>
+          </a>
+          <button type="button" className="fh-refresh" onClick={() => setRevision(r => r+1)} disabled={cargando}>
+            <RefreshCw size={17} className={cargando ? 'fh-rotate' : ''}/> Actualizar
+          </button>
+        </div>
       </header>
 
       <section className="fh-summary" aria-label="Resumen del historial">

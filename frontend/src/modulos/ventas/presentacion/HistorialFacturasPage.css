@@ -8,6 +8,10 @@
 .fh-eyebrow { display:flex; align-items:center; gap:8px; color:#a54808; font-size:12px; font-weight:800; letter-spacing:.07em; }
 .fh-header h1 { margin:7px 0 8px; font-size:clamp(25px,2.5vw,35px); line-height:1.15; font-weight:850; color:#281912; }
 .fh-header p { font-size:14px; color:#674b39; max-width:650px; }
+.fh-header-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.fh-dian-button { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; color:#c2410c; background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; font-weight:800; font-size:13px; text-decoration:none; transition:border-color .2s, background .2s, transform .2s, box-shadow .2s; box-shadow:0 1px 3px rgba(194,65,12,.08); }
+.fh-dian-button:hover { border-color:#ea580c; background:#ffedd5; color:#9a3412; transform:translateY(-1px); box-shadow:0 4px 10px rgba(194,65,12,.13); }
+.fh-dian-button:active { transform:translateY(0); }
 .fh-refresh { display:inline-flex; align-items:center; gap:9px; padding:11px 15px; color:#a84400; background:white; border:1.5px solid #d4ab8d; border-radius:12px; font-weight:800; }
 .fh-refresh:hover { background:#fff1e4; }
 .fh-summary { display:flex; gap:16px; align-items:center; border:1.5px solid #dbae8b; background:linear-gradient(115deg,#fff1e5,#fffaf6); border-radius:17px; padding:18px 21px; margin-bottom:17px; box-shadow:0 7px 19px rgba(90,45,13,.04); }

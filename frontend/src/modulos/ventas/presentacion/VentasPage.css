@@ -17,11 +17,15 @@
 .pos button:focus-visible, .pos input:focus-visible,
 .pos summary:focus-visible { outline: 3px solid rgba(255, 102, 0, .48); outline-offset: 3px; }
 .pos kbd { background: #fff; border: 1px solid #dec8b8; border-bottom-width: 2px; padding: 1px 6px; border-radius: 5px; font-family:inherit; font-weight:700; font-size:12px; line-height:1.7; }
-.pos-page-header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:22px; }
+.pos-page-header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:22px; flex-wrap:wrap; }
 .pos-page-eyebrow { color: #b64f06; font-size: 11px; letter-spacing: .12em; font-weight: 850; display:flex; align-items:center; gap:9px; margin-bottom:6px; }
 .pos-status-dot { width:8px; height:8px; display:inline-block; border-radius:50%; background:#f57b24; box-shadow: 0 0 0 4px #ffecd9; }
 .pos-page-header h1 { font-size:clamp(25px, 2.5vw, 34px); font-weight:850; line-height:1.1; letter-spacing:-.04em; color:var(--pos-ink); }
 .pos-page-header p { color:var(--pos-sub); font-size:14px; margin-top:8px; }
+.pos-header-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.pos-dian-button { flex-shrink:0; display:inline-flex; align-items:center; gap:8px; color:#c2410c; background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:10px 16px; font-size:13px; font-weight:750; text-decoration:none; transition:border-color .2s, background .2s, transform .2s, box-shadow .2s; box-shadow:0 1px 3px rgba(194,65,12,.08); }
+.pos-dian-button:hover { border-color:#ea580c; background:#ffedd5; color:#9a3412; transform:translateY(-1px); box-shadow:0 4px 10px rgba(194,65,12,.13); }
+.pos-dian-button:active { transform:translateY(0); }
 .pos-help-button { flex-shrink:0; display:inline-flex; align-items:center; gap:9px; color:#9b460b; background:#fff; border:1.5px solid #eac4a6; border-radius:12px; padding:10px 15px; font-size:13px; font-weight:750; transition: border-color .2s, background .2s, transform .2s; }
 .pos-help-button:hover { border-color:#ea8540; background:#fff6ed; transform:translateY(-1px); }
 .pos-progress { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#fff8f0; border:1px solid #f0dfc9; border-radius:13px; padding:12px 16px; margin-bottom:20px; color:#b7a095; }
@@ -35,6 +39,9 @@
 .pos-guide-text strong { color:var(--pos-ink); font-size:15px; }
 .pos-guide-text p { font-size:13px; color:#755541; margin-top:5px; }
 .pos-guide-shortcut { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.pos-guide-dian { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed #e6caa3; color:#9a3412; font-size:12.5px; }
+.pos-guide-dian a { color:#c2410c; font-weight:750; text-decoration:underline; }
+.pos-guide-dian a:hover { color:#7c2d12; }
 .pos-icon-button { background:transparent; border:0; padding:5px; border-radius:6px; color:#8c6240; }
 .pos-workspace { display:grid; grid-template-columns:minmax(0, 1.18fr) minmax(360px, .82fr); gap:20px; align-items:start; }
 .pos-card { background:#fff; border:1.5px solid #eddfd3; border-radius:18px; box-shadow:var(--pos-shadow); padding:22px; min-width:0; }
