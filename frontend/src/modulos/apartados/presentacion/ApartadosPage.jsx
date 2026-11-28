@@ -2,17 +2,35 @@ import React, { useState } from 'react';
 import { 
   PlusCircle, 
   Clock, 
-  Search, CircleHelp, X
+  Search, CircleHelp, X, Download, LoaderCircle, FileSpreadsheet
 } from 'lucide-react';
+import { useAuth } from '../../../compartido/contexto/AuthContext';
 import { ListaApartadosActivos } from './ListaApartadosActivos';
 import { CrearApartadoModal } from './CrearApartadoModal';
+import { descargarApartados } from '../../reportes/servicios/exportacionesService';
 import './apartadosResponsive.css';
 
 export function ApartadosPage() {
+  const { user } = useAuth();
+  const esAdmin = user?.role === 'ADMINISTRADOR';
   const [tabActiva, setTabActiva] = useState('activos');
   const [filtroBusqueda, setFiltroBusqueda] = useState('');
   const [mostrarAyudaListado, setMostrarAyudaListado] = useState(false);
   const [refresh, setRefresh] = useState(0); // Para recargar la lista
+  const [descargandoFormato, setDescargandoFormato] = useState(null);
+  const [errorDescarga, setErrorDescarga] = useState('');
+
+  const manejarDescargaApartados = async (formato) => {
+    setDescargandoFormato(formato);
+    setErrorDescarga('');
+    try {
+      await descargarApartados(formato);
+    } catch (error) {
+      setErrorDescarga(error?.message || 'No se pudo generar el archivo. Intenta de nuevo.');
+    } finally {
+      setDescargandoFormato(null);
+    }
+  };
 
   const handleApartadoCreado = () => {
     setRefresh(prev => prev + 1);
@@ -30,6 +48,61 @@ export function ApartadosPage() {
             Control de separados con abonos parciales y reserva de mercancía
           </p>
         </div>
+        {esAdmin && (
+          <div className="apartados-header-actions">
+            <button
+              type="button"
+              className="apartados-header-action-btn"
+              onClick={() => manejarDescargaApartados('xlsx')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'xlsx'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 16px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: '#FF6600',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                cursor: descargandoFormato ? 'progress' : 'pointer',
+                opacity: descargandoFormato ? 0.65 : 1,
+                boxShadow: '0 0 5px rgba(255, 102, 0, 0.3)'
+              }}
+            >
+              {descargandoFormato === 'xlsx' ? <LoaderCircle size={18} className="pos-spin" /> : <FileSpreadsheet size={18} />}
+              <span>{descargandoFormato === 'xlsx' ? 'Generando…' : 'Descargar Excel'}</span>
+            </button>
+            <button
+              type="button"
+              className="apartados-header-action-btn"
+              onClick={() => manejarDescargaApartados('csv')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'csv'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 16px',
+                borderRadius: '12px',
+                border: '1.5px solid #D4A373',
+                backgroundColor: '#FFFDF7',
+                color: '#532009',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                cursor: descargandoFormato ? 'progress' : 'pointer',
+                opacity: descargandoFormato ? 0.65 : 1
+              }}
+            >
+              {descargandoFormato === 'csv' ? <LoaderCircle size={18} className="pos-spin" /> : <Download size={18} />}
+              <span>{descargandoFormato === 'csv' ? 'Generando…' : 'Descargar CSV'}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="apartados-tabs" role="tablist" aria-label="Secciones de apartados">
@@ -102,6 +175,9 @@ export function ApartadosPage() {
       {tabActiva === 'nuevo' && (
         <CrearApartadoModal onCreado={handleApartadoCreado} />
       )}
+      {errorDescarga && <p role="alert" style={{ color: '#DC2626', fontSize: '0.85rem', marginTop: '8px', textAlign: 'right' }}>{errorDescarga}</p>}
     </div>
   );
 }
+
+export default ApartadosPage;

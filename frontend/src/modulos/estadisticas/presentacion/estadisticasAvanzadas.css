@@ -68,3 +68,22 @@
  .est-page .est-legend { width:100%; }
  .est-page .gest-table-scroll table { min-width:520px; }
 }
+
+/* GES-513: descargas de reportes en escritorio y móvil. */
+.est-downloads { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
+.est-download-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:9px 14px; border-radius:10px; border:1.5px solid #e0a17a; background:#FFFDF7; color:#7a3b13; font-weight:700; font-size:.86rem; cursor:pointer; }
+.est-download-btn:hover:not(:disabled) { background:#fff3e8; }
+.est-download-btn--primary { background:#FF6600; border-color:#FF6600; color:#FFFFFF; }
+.est-download-btn--primary:hover:not(:disabled) { background:#e65c00; }
+.est-download-btn:disabled { opacity:.65; cursor:progress; }
+.est-download-btn:focus-visible { outline:3px solid #155d94; outline-offset:-3px; }
+.est-download-error { flex:1 1 100%; margin:2px 0 0; color:#8e2318; font-size:.85rem; overflow-wrap:anywhere; }
+@media(max-width:1100px) { .est-page-header .est-downloads { width:100%; } }
+@media(max-width:600px) {
+ .est-page-header .est-downloads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .est-download-btn { width:100%; padding:10px 8px; }
+}
+@media(prefers-reduced-motion:reduce) { .est-download-btn { transition:none; } }
+@keyframes est-girar { to { transform: rotate(360deg); } }
+.est-download-btn .pos-spin { animation: est-girar 1s linear infinite; }
+@media(prefers-reduced-motion:reduce) { .est-download-btn .pos-spin { animation:none; } }

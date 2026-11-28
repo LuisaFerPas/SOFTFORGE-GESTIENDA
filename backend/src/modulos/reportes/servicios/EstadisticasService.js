@@ -48,6 +48,7 @@ export class EstadisticasService {
           COALESCE(SUM(total), 0) AS totalVentas
         FROM sales
         WHERE date(created_at, '-5 hours') >= ?
+          AND COALESCE(estado, 'COMPLETADA') <> 'ANULADA'
       `;
 
       const fila = this.db.prepare(query).get(fechaInicio);

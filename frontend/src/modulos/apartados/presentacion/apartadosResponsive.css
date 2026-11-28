@@ -40,3 +40,14 @@
  .apartados-tabs button { font-size:.8rem!important; gap:5px!important; }
  .apartado-card footer button { flex-basis:100%; }
 }
+
+/* Botones de encabezado para Apartados */
+.apartados-header-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; }
+.apartados-header-actions button:focus-visible { outline:3px solid #155d94; outline-offset:-3px; }
+@media(max-width:600px) {
+ .apartados-header-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .apartados-header-actions button { width:100%; justify-content:center; padding-left:10px; padding-right:10px; }
+}
+.apartados-header-actions .pos-spin { animation:apx-girar 1s linear infinite; }
+@keyframes apx-girar { to { transform: rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .apartados-header-actions .pos-spin { animation:none; } }

@@ -150,3 +150,16 @@
 .alertas-tabla th, .alertas-tabla td { padding: 12px; border-bottom: 1px solid #f0e4d8; }
 .alertas-tabla th { background: #fff5e9; }
 .alertas-tabla td small { display: block; color: #78675b; margin-top: 4px; }
+
+/* GES-513: acciones del encabezado y descargas responsivas. */
+.inv-header-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.inv-header-sep { border-left: 1px solid #E6D5C3; height: 24px; margin: 0 8px; flex-shrink: 0; }
+.inv-header-actions button:focus-visible { outline: 3px solid #155d94; outline-offset: -3px; }
+@media (max-width: 600px) {
+  .inv-header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inv-header-sep { display: none; }
+  .inv-header-actions button { width: 100%; justify-content: center; padding-left: 10px; padding-right: 10px; }
+}
+@keyframes inv-girar { to { transform: rotate(360deg); } }
+.inv-header-actions .pos-spin { animation: inv-girar 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .inv-header-actions .pos-spin { animation: none; } }

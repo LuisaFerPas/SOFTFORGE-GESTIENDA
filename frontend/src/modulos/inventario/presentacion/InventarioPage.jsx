@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, ArrowDownToLine, AlertTriangle, Layers, ShieldCheck } from 'lucide-react';
+import { Plus, ArrowDownToLine, AlertTriangle, Layers, ShieldCheck, Download, LoaderCircle, FileSpreadsheet } from 'lucide-react';
 import { useAuth } from '../../../compartido/contexto/AuthContext';
 import { TablaProductos } from './TablaProductos';
 import { BuscadorProductos } from './BuscadorProductos';
@@ -10,6 +10,7 @@ import { HistorialEntradas } from './HistorialEntradas'; // <-- NUEVO IMPORT
 import { ProductoModal } from './ProductoModal';
 import { BajaProductoModal } from './BajaProductoModal';
 import { AlertasStockPanel } from './AlertasStockPanel';
+import { descargarInventario } from '../../reportes/servicios/exportacionesService';
 import './catalogo.css';
 
 export function InventarioPage() {
@@ -17,6 +18,22 @@ export function InventarioPage() {
   const [searchParams] = useSearchParams();
   const [tabActiva, setTabActiva] = useState(searchParams.get('tab') === 'alertas' ? 'alertas' : 'catalogo'); // 'catalogo' | 'entradas' | 'alertas'
   const esAdmin = user?.role === 'ADMINISTRADOR';
+
+  // GES-513: descarga del inventario actual en Excel o CSV.
+  const [descargandoFormato, setDescargandoFormato] = useState(null);
+  const [errorDescarga, setErrorDescarga] = useState('');
+
+  const manejarDescargaInventario = async (formato) => {
+    setDescargandoFormato(formato);
+    setErrorDescarga('');
+    try {
+      await descargarInventario(formato);
+    } catch (error) {
+      setErrorDescarga(error?.message || 'No se pudo generar el archivo. Intenta de nuevo.');
+    } finally {
+      setDescargandoFormato(null);
+    }
+  };
 
   // Estados de modales y recargas
   const [showEntradaModal, setShowEntradaModal] = useState(false);
@@ -129,7 +146,7 @@ export function InventarioPage() {
 
         {/* Botones de Acción (Solo Administrador) */}
         {esAdmin && (
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="inv-header-actions">
             <button
               onClick={() => setShowEntradaModal(true)} // <-- MODIFICADO: Abre el modal
               className="btn-secondary"
@@ -151,7 +168,7 @@ export function InventarioPage() {
               <span>Entrada de Stock</span>
             </button>
 
-            <button
+<button
               onClick={handleNuevoProducto}
               className="btn-primary"
               style={{
@@ -172,9 +189,69 @@ export function InventarioPage() {
               <Plus size={18} />
               <span>Nuevo Producto</span>
             </button>
+            <div className="inv-header-sep" />
+
+            <button
+              type="button"
+              onClick={() => manejarDescargaInventario('xlsx')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'xlsx'}
+              className="btn-secondary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 16px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: '#FF6600',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                cursor: descargandoFormato ? 'progress' : 'pointer',
+                opacity: descargandoFormato ? 0.65 : 1,
+                boxShadow: '0 4px 14px rgba(255, 102, 0, 0.25)'
+              }}
+            >
+              {descargandoFormato === 'xlsx' ? <LoaderCircle size={18} className="pos-spin" /> : <FileSpreadsheet size={18} />}
+              <span>{descargandoFormato === 'xlsx' ? 'Generando…' : 'Descargar Excel'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => manejarDescargaInventario('csv')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'csv'}
+              className="btn-secondary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 16px',
+                borderRadius: '12px',
+                border: '1.5px solid #D4A373',
+                backgroundColor: '#FFFDF7',
+                color: '#532009',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                cursor: descargandoFormato ? 'progress' : 'pointer',
+                opacity: descargandoFormato ? 0.65 : 1
+              }}
+            >
+              {descargandoFormato === 'csv' ? <LoaderCircle size={18} className="pos-spin" /> : <Download size={18} />}
+              <span>{descargandoFormato === 'csv' ? 'Generando…' : 'Descargar CSV'}</span>
+            </button>
           </div>
         )}
       </div>
+
+      {esAdmin && errorDescarga && (
+        <p role="alert" style={{ margin: '-8px 0 16px', color: '#8e2318', fontSize: '0.88rem', fontWeight: 600 }}>
+          {errorDescarga}
+        </p>
+      )}
 
       {/* Barra de Pestañas (Tabs) */}
       <div style={{

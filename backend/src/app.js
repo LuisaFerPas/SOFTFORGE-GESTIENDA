@@ -47,6 +47,9 @@ import { ReporteController } from './modulos/reportes/presentacion/reporteContro
 import { crearReportesRoutes } from './modulos/reportes/presentacion/reportesRoutes.js';
 import { crearTotalesCajaRoutes } from './modulos/reportes/presentacion/totalesCajaRoutes.js';
 import { crearPagosRoutes } from './modulos/reportes/presentacion/pagosRoutes.js';
+import { ExportacionService } from './modulos/reportes/servicios/ExportacionService.js';
+import { ExportacionController } from './modulos/reportes/presentacion/ExportacionController.js';
+import { crearExportacionRoutes } from './modulos/reportes/presentacion/exportacionRoutes.js';
 
 // 1. Inicializar esquema de Base de Datos SQLite
 inicializarEsquema();
@@ -55,7 +58,8 @@ export const app = express();
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  exposedHeaders: ['Content-Disposition']
 }));
 app.use(express.json());
 
@@ -138,6 +142,11 @@ app.use('/api/reportes', crearReportesRoutes(reporteController));
 app.use('/api/estadisticas', crearReportesRoutes(reporteController)); // Alias HE-09
 app.use('/api/pagos/dia/totales', crearTotalesCajaRoutes(db)); // HU-0802 (Javier)
 app.use('/api/pagos', crearPagosRoutes(db)); // HU-0801
+
+// GES-513: exportación de ventas, inventario y apartados (solo Administrador)
+const exportacionService = new ExportacionService(db, estadisticasService);
+const exportacionController = new ExportacionController(exportacionService);
+app.use('/api/exportaciones', crearExportacionRoutes(exportacionController));
 
 // Modo Electron: servir la compilación de React desde el mismo backend local.
 // Fuera de Electron, Vite y las rutas de API mantienen el comportamiento anterior.

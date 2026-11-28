@@ -6,12 +6,15 @@ import {
   ShoppingBag, 
   Wallet, 
   AlertTriangle,
-  LoaderCircle
+  LoaderCircle,
+  FileSpreadsheet,
+  Download
 } from 'lucide-react';
 import { useAuth } from '../../../compartido/contexto/AuthContext';
 import { ResumenCaja } from './componentes/ResumenCaja';
 import { ListadoPagosDia } from './componentes/ListadoPagosDia';
 import { consultarDesempenioProductos, consultarVentasPorPeriodo, consultarResumenFinanciero } from '../servicios/estadisticasService';
+import { descargarVentas } from '../../reportes/servicios/exportacionesService';
 import { formatCOP } from '../../inventario/utilidades/formatoMoneda.js';
 import { GraficasVentas } from './componentes/GraficasVentas.jsx';
 import './estadisticasAvanzadas.css';
@@ -23,6 +26,22 @@ export function EstadisticasPage() {
   const [periodoSeleccionado, setPeriodoSeleccionado] = useState('MES');
   const [seccionActiva, setSeccionActiva] = useState('ventas');
   const [reintentosFinanciero, setReintentosFinanciero] = useState(0);
+
+  // GES-513: descarga del reporte de ventas del período seleccionado.
+  const [descargandoFormato, setDescargandoFormato] = useState(null);
+  const [errorDescarga, setErrorDescarga] = useState('');
+
+  const manejarDescargaVentas = async (formato) => {
+    setDescargandoFormato(formato);
+    setErrorDescarga('');
+    try {
+      await descargarVentas(periodoSeleccionado, formato);
+    } catch (error) {
+      setErrorDescarga(error?.message || 'No se pudo generar el archivo. Intenta de nuevo.');
+    } finally {
+      setDescargandoFormato(null);
+    }
+  };
 
   const [financiero, setFinanciero] = useState(null);
   const [cargandoFinanciero, setCargandoFinanciero] = useState(false);
@@ -145,6 +164,32 @@ export function EstadisticasPage() {
             </button>
           ))}
         </div>
+
+        {seccionActiva === 'ventas' && (
+          <div className="est-downloads" role="group" aria-label="Descargar reporte de ventas">
+            <button
+              type="button"
+              className="est-download-btn est-download-btn--primary"
+              onClick={() => manejarDescargaVentas('xlsx')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'xlsx'}
+            >
+              {descargandoFormato === 'xlsx' ? <LoaderCircle size={16} className="pos-spin" /> : <FileSpreadsheet size={16} />}
+              <span>{descargandoFormato === 'xlsx' ? 'Generando…' : 'Descargar Excel'}</span>
+            </button>
+            <button
+              type="button"
+              className="est-download-btn"
+              onClick={() => manejarDescargaVentas('csv')}
+              disabled={Boolean(descargandoFormato)}
+              aria-busy={descargandoFormato === 'csv'}
+            >
+              {descargandoFormato === 'csv' ? <LoaderCircle size={16} className="pos-spin" /> : <Download size={16} />}
+              <span>{descargandoFormato === 'csv' ? 'Generando…' : 'Descargar CSV'}</span>
+            </button>
+            {errorDescarga && <p role="alert" className="est-download-error">{errorDescarga}</p>}
+          </div>
+        )}
       </div>
 
       <div className="est-tabs" role="tablist" aria-label="Secciones de estadísticas">
