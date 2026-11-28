@@ -209,8 +209,8 @@ export function VentasPage() {
         throw new Error('Producto no encontrado');
       }
 
-      // Verificar stock (HU-0301.4)
-      if (producto.stockActual <= 0) {
+      // Verificar stock solo si el perfil tiene acceso al dato (ADMINISTRADOR)
+      if (typeof producto.stockActual === 'number' && producto.stockActual <= 0) {
         setAviso(`⚠️ Advertencia: ${producto.nombre} no tiene stock, pero se agregará igual.`);
       } else {
         setAviso(`${producto.nombre} agregado al carrito`);
