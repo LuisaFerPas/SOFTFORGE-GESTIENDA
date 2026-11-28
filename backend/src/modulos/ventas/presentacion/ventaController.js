@@ -134,17 +134,21 @@ export class VentaController {
         return res.status(404).json({ success: false, message: 'Producto no encontrado' });
       }
 
-      // Devolvemos solo los campos necesarios para el frontend
+      // Devolvemos solo los campos necesarios para el frontend (ocultar stock a VENDEDOR)
+      const dataProducto = {
+        id: producto.id,
+        nombre: producto.nombre,
+        codigoInterno: producto.codigoInterno,
+        codigoBarras: producto.codigoBarras,
+        precioVentaUnitario: producto.precioVentaUnitario
+      };
+      if (req.user?.role === 'ADMINISTRADOR') {
+        dataProducto.stockActual = producto.stockActual;
+      }
+
       return res.status(200).json({ 
         success: true, 
-        data: {
-          id: producto.id,
-          nombre: producto.nombre,
-          codigoInterno: producto.codigoInterno,
-          codigoBarras: producto.codigoBarras,
-          precioVentaUnitario: producto.precioVentaUnitario,
-          stockActual: producto.stockActual
-        } 
+        data: dataProducto
       });
     } catch (error) {
       console.error('Error al buscar producto:', error);
