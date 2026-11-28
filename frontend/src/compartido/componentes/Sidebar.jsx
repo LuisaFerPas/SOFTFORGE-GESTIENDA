@@ -20,7 +20,7 @@ export function Sidebar() {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [modalAbierto, setModalAbierto] = useState(false);
-  const [urlMovil, setUrlMovil] = useState('http://192.168.10.26:5173/');
+  const [urlMovil, setUrlMovil] = useState('');
 
   useEffect(() => {
     fetch('/api/sistema/red')

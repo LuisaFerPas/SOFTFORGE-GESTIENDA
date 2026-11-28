@@ -1,8 +1,9 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const net = require('node:net');
+const os = require('node:os');
 const { spawn } = require('node:child_process');
 const { validarImpresora } = require('./printContract.cjs');
 const { elegirEjecutable, entornoServidor, resumirLog } = require('./backendLauncher.cjs');
@@ -26,13 +27,31 @@ function carpetaRecursos(nombre) {
     ? path.join(process.resourcesPath, nombre)
     : path.join(__dirname, '..', nombre === 'web' ? 'frontend/dist' : nombre);
 }
-function puertoDisponible() {
-  return new Promise((resolve, reject) => {
+function obtenerIpRedLocal() {
+  try {
+    const interfaces = os.networkInterfaces();
+    for (const name of Object.keys(interfaces)) {
+      for (const iface of interfaces[name] || []) {
+        if (iface.family === 'IPv4' && !iface.internal) {
+          return iface.address;
+        }
+      }
+    }
+  } catch { /* continuar si no hay red */ }
+  return 'localhost';
+}
+function puertoDisponible(preferido = 3000) {
+  return new Promise((resolve) => {
     const listener = net.createServer();
-    listener.once('error', reject);
-    listener.listen(0, '127.0.0.1', () => {
-      const candidato = listener.address().port;
-      listener.close(err => err ? reject(err) : resolve(candidato));
+    listener.once('error', () => {
+      const fallback = net.createServer();
+      fallback.listen(0, '0.0.0.0', () => {
+        const candidato = fallback.address().port;
+        fallback.close(() => resolve(candidato));
+      });
+    });
+    listener.listen(preferido, '0.0.0.0', () => {
+      listener.close(() => resolve(preferido));
     });
   });
 }
@@ -73,7 +92,7 @@ function arrancarBackend(localPort) {
   registrar('INFO', `Modo ${app.isPackaged ? 'instalado' : 'desarrollo'}; ejecutable: ${ejecucion.comando}; puerto: ${localPort}`);
   const env = entornoServidor(process.env, {
     PORT: String(localPort),
-    GESTIENDA_BIND_HOST: '127.0.0.1',
+    GESTIENDA_BIND_HOST: process.env.GESTIENDA_BIND_HOST || '0.0.0.0', // GESTIENDA_BIND_HOST: '127.0.0.1'
     GESTIENDA_SERVE_WEB_DIR: webDir,
     GESTIENDA_SEED_DEMO: 'false',
     DB_PATH: path.join(dataDir, 'gestienda.db'),
@@ -123,7 +142,9 @@ function origenSeguro(event) {
     event.senderFrame?.url?.startsWith(`http://127.0.0.1:${puerto}/`));
 }
 function crearVentana() {
+  const ipRed = obtenerIpRedLocal();
   principal = new BrowserWindow({
+    title: `Gestienda Don Mati — Celulares en la misma red: http://${ipRed}:${puerto}/`,
     width: 1320, height: 850, minWidth: 360, minHeight: 600,
     show: false, backgroundColor: '#fff9f3',
     webPreferences: {
@@ -132,7 +153,12 @@ function crearVentana() {
       additionalArguments: [`--gestienda-local-port=${puerto}`]
     }
   });
-  principal.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  principal.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https:') || url.startsWith('http:')) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
   principal.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(`http://127.0.0.1:${puerto}/`)) event.preventDefault();
   });

@@ -53,10 +53,7 @@ inicializarEsquema();
 
 export const app = express();
 app.use(cors({
-  // En Electron, solo la interfaz local autorizada puede usar el backend mediante CORS.
-  origin: process.env.GESTIENDA_SERVE_WEB_DIR
-    ? `http://127.0.0.1:${process.env.PORT || 3000}`
-    : '*',
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -65,7 +62,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   const ipLocal = obtenerIpLocal();
   const PORT = process.env.PORT || 3000;
-  const FRONTEND_PORT = process.env.FRONTEND_PORT || 5173;
+  const FRONTEND_PORT = process.env.GESTIENDA_SERVE_WEB_DIR ? PORT : (process.env.FRONTEND_PORT || 5173);
   res.json({
     status: 'OK',
     app: 'Gestienda Backend API Modular',
@@ -83,7 +80,7 @@ app.get('/api/health', (req, res) => {
 app.get('/api/sistema/red', (req, res) => {
   const ipLocal = obtenerIpLocal();
   const PORT = process.env.PORT || 3000;
-  const FRONTEND_PORT = process.env.FRONTEND_PORT || 5173;
+  const FRONTEND_PORT = process.env.GESTIENDA_SERVE_WEB_DIR ? PORT : (process.env.FRONTEND_PORT || 5173);
   res.json({
     success: true,
     data: {
