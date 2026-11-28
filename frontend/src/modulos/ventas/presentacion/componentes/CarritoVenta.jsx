@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../../compartido/componentes/InputNumero.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Minus, Plus, RotateCcw, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import {
@@ -72,26 +73,13 @@ function LineaCarrito({ item, onCambiarCantidad, onEliminar, deshabilitado, form
         </div>
         <button
           type="button"
-          className="pos-trash"
+          className="cv-btn-quitar"
           disabled={deshabilitado}
           title={`Quitar ${item.nombre}`}
           aria-label={`Quitar ${item.nombre} del carrito`}
           onClick={() => onEliminar?.(item.id)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 12px',
-            fontSize: '0.88rem',
-            fontWeight: 700,
-            color: '#b91c1c',
-            backgroundColor: '#fee2e2',
-            border: '1.5px solid #fecaca',
-            borderRadius: '8px',
-            cursor: 'pointer'
-          }}
         >
-          <Trash2 size={16} />
+          <Trash2 size={14} />
           <span>Quitar</span>
         </button>
       </div>
@@ -108,7 +96,7 @@ function LineaCarrito({ item, onCambiarCantidad, onEliminar, deshabilitado, form
           >
             <Minus size={16} />
           </button>
-          <input
+          <InputNumero maxDigits={8} decimales={0}
             type="number"
             inputMode="numeric"
             min="1"

@@ -219,9 +219,16 @@ describe('HU-0302 y HU-0403 — Búsqueda por nombre y Facturación', () => {
       console.log(` Factura encontrada por consecutivo: ${factura.consecutivo}`);
     });
 
-    it('Consecutivo inexistente → 404', async () => {
+    it('Consecutivo con formato inválido → 400', async () => {
       const res = await request(app)
         .get('/api/ventas/facturas/GES-00000000-00000')
+        .set('Authorization', `Bearer ${tokenVendedor}`);
+      assert.strictEqual(res.status, 400);
+    });
+
+    it('Consecutivo inexistente → 404', async () => {
+      const res = await request(app)
+        .get('/api/ventas/facturas/F-99999999')
         .set('Authorization', `Bearer ${tokenVendedor}`);
 
       assert.strictEqual(res.status, 404);

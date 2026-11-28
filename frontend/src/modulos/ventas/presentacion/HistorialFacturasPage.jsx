@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, CircleHelp,
-  FileSearch, FileText, LoaderCircle, Printer, ReceiptText, RefreshCw,
+  ExternalLink, FileSearch, FileText, LoaderCircle, Printer, ReceiptText, RefreshCw,
   Search, ShoppingBag, X
 } from 'lucide-react';
 import { listarFacturas, consultarFactura } from '../servicios/consultaFacturasService';
@@ -11,6 +12,10 @@ import { ReimprimirFacturaButton } from './componentes/ReimprimirFacturaButton';
 import { EditarFacturaButton } from './componentes/EditarFacturaButton';
 import { ReutilizarVentaButton } from './componentes/ReutilizarVentaButton';
 import './HistorialFacturasPage.css';
+import { ControlImpresionComprobante } from './componentes/ControlImpresionComprobante';
+import { obtenerItemsFactura, facturaListaParaImprimir } from './detalleFacturaSeguro.js';
+import { MobileDetailCard, CampoDetalle } from '../../../compartido/componentes/MobileDetailCard';
+import './facturasMobile.css';
 
 const dinero = (valor) => new Intl.NumberFormat('es-CO', {
   style: 'currency', currency: 'COP', maximumFractionDigits: 0
@@ -24,10 +29,11 @@ function fechaLegible(valor) {
   return new Intl.DateTimeFormat('es-CO', { dateStyle:'medium', timeStyle:'short' }).format(fecha);
 }
 
-function VistaFactura({ factura, onCerrar }) {
+function VistaFactura({ factura, onCerrar, onReintentar }) {
   const cerrarRef = useRef(null);
   const previoRef = useRef(null);
-  const imprimir = factura.estado === 'EMITIDA';
+  const items = obtenerItemsFactura(factura);
+  const imprimir = facturaListaParaImprimir(factura);
 
   useEffect(() => {
     previoRef.current = document.activeElement;
@@ -53,6 +59,8 @@ function VistaFactura({ factura, onCerrar }) {
     };
   }, [onCerrar]);
 
+  if (!factura) return null;
+
   return createPortal(
     <div className="fh-overlay">
       <section className="fh-modal" role="dialog" aria-modal="true" aria-labelledby="fh-modal-titulo">
@@ -61,8 +69,8 @@ function VistaFactura({ factura, onCerrar }) {
             <span className="fh-modal-symbol"><ReceiptText size={23} /></span>
             <div>
               <p className="fh-overline">VISTA DE FACTURA</p>
-              <h2 id="fh-modal-titulo">{factura.consecutivo}</h2>
-              <p>Venta #{factura.ventaId} · {fechaLegible(factura.fechaEmision)}</p>
+              <h2 id="fh-modal-titulo">{factura.consecutivo || 'Factura'}</h2>
+              <p>Venta #{factura.ventaId || '—'} · {fechaLegible(factura.fechaEmision)}</p>
             </div>
           </div>
           <button className="fh-icon-button" type="button" aria-label="Cerrar vista" onClick={onCerrar} ref={cerrarRef}><X size={20}/></button>
@@ -74,25 +82,41 @@ function VistaFactura({ factura, onCerrar }) {
               <strong>Variedades Don Mati</strong>
               <span>Comprobante de venta · Gestienda</span>
             </div>
-            <div className="fh-ticket-pair"><span>Factura</span><b>{factura.consecutivo}</b></div>
+            <div className="fh-ticket-pair"><span>Factura</span><b>{factura.consecutivo || '—'}</b></div>
             <div className="fh-ticket-pair"><span>Fecha</span><b>{fechaLegible(factura.fechaEmision)}</b></div>
-            <div className="fh-ticket-pair"><span>Cliente</span><b>{factura.nombreCliente}</b></div>
-            <div className="fh-ticket-pair"><span>Estado</span><b>{factura.estado}</b></div>
+            <div className="fh-ticket-pair"><span>Cliente</span><b>{factura.nombreCliente || 'Consumidor Final'}</b></div>
+            <div className="fh-ticket-pair"><span>Estado</span><b>{factura.estado || 'EMITIDA'}</b></div>
             <div className="fh-ticket-items">
               <div className="fh-ticket-columns"><span>Producto</span><span>Total</span></div>
-              {factura.items.map((item, i) => (
-                <div className="fh-ticket-item" key={`${item.productoId}-${i}`}>
-                  <div><strong>{item.nombre}</strong><small>{item.cantidad} × {dinero(item.precioUnitario)}</small></div>
-                  <b>{dinero(item.subtotal)}</b>
+              {items.length > 0 ? (
+                items.map((item, i) => (
+                  <div className="fh-ticket-item" key={`${item.productoId || i}-${i}`}>
+                    <div>
+                      <strong>{item.nombre || item.descripcion || `Producto #${item.productoId || i + 1}`}</strong>
+                      <small>{item.cantidad ?? 1} × {dinero(item.precioUnitario)}</small>
+                    </div>
+                    <b>{dinero(item.subtotal)}</b>
+                  </div>
+                ))
+              ) : (
+                <div className="fh-ticket-item" style={{ color: '#6b7280', fontStyle: 'italic', padding: '10px 0' }}>
+                  <span>Venta registrada sin desglose individual</span>
                 </div>
-              ))}
+              )}
             </div>
             <div className="fh-ticket-total"><span>TOTAL</span><strong>{dinero(factura.total)}</strong></div>
-            <div className="fh-ticket-pair"><span>Medio de pago</span><b>{factura.medioPago}</b></div>
+            <div className="fh-ticket-pair"><span>Medio de pago</span><b>{factura.medioPago || 'EFECTIVO'}</b></div>
             {factura.pago?.cambio > 0 && <div className="fh-ticket-pair"><span>Cambio</span><b>{dinero(factura.pago.cambio)}</b></div>}
             <p className="fh-ticket-footer">Gracias por tu compra.</p>
             <p className="fh-ticket-legal">Comprobante interno de venta. No constituye factura electrónica validada por la DIAN.</p>
           </div>
+          {items.length === 0 && (
+            <div className="fh-ticket-missing" role="alert">
+              <strong>Sin detalle de productos</strong>
+              <span>La consulta no devolvió las líneas de esta factura. Se ha desactivado la impresión para evitar entregar un comprobante incompleto.</span>
+              <button type="button" onClick={() => onReintentar?.(factura.consecutivo)}>Volver a cargar la factura</button>
+            </div>
+          )}
           <div className="fh-print-notice" role="note">
             <CircleHelp size={19} />
             <span>Se abrirá el cuadro de impresión del navegador. La impresión física depende del dispositivo y de que confirmes esa acción.</span>
@@ -100,9 +124,7 @@ function VistaFactura({ factura, onCerrar }) {
         </div>
         <footer className="fh-modal-footer">
           <button type="button" className="fh-btn fh-btn--subtle" onClick={onCerrar}>Cerrar vista</button>
-          <button type="button" className="fh-btn fh-btn--primary" onClick={() => window.print()} disabled={!imprimir}>
-            <Printer size={18} /> Imprimir comprobante
-          </button>
+          <ControlImpresionComprobante permitido={imprimir} />
         </footer>
       </section>
     </div>, document.body
@@ -110,6 +132,8 @@ function VistaFactura({ factura, onCerrar }) {
 }
 
 export function HistorialFacturasPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const [busqueda, setBusqueda] = useState('');
   const [consulta, setConsulta] = useState('');
@@ -170,6 +194,14 @@ export function HistorialFacturasPage() {
     }
   }, []);
 
+  // Venimos de una venta recién facturada: abrir el comprobante ya guardado.
+  useEffect(() => {
+    const numero = location.state?.abrirFactura;
+    if (typeof numero !== 'string' || !/^F-\d{4,}$/i.test(numero)) return;
+    abrirDetalle(numero);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, abrirDetalle, navigate]);
+
   const cerrarDetalle = useCallback(() => setDetalle(null), []);
 
   function facturaEditada(datos) {
@@ -189,15 +221,27 @@ export function HistorialFacturasPage() {
           <h1>Historial de facturas</h1>
           <p>Consulta comprobantes guardados, visualiza los productos y prepara una reimpresión.</p>
         </div>
-        <button type="button" className="fh-refresh" onClick={() => setRevision(r => r+1)} disabled={cargando}>
-          <RefreshCw size={17} className={cargando ? 'fh-rotate' : ''}/> Actualizar
-        </button>
+        <div className="fh-header-actions">
+          <a
+            href="https://catalogo-vpfe.dian.gov.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fh-dian-button"
+            title="Ir al portal oficial de Facturación Electrónica de la DIAN (Abre en una nueva pestaña)"
+          >
+            <ExternalLink size={16} aria-hidden="true" />
+            <span>Factura Electrónica DIAN</span>
+          </a>
+          <button type="button" className="fh-refresh" onClick={() => setRevision(r => r+1)} disabled={cargando}>
+            <RefreshCw size={17} className={cargando ? 'fh-rotate' : ''}/> Actualizar
+          </button>
+        </div>
       </header>
 
       <section className="fh-summary" aria-label="Resumen del historial">
         <div className="fh-summary-icon"><ReceiptText size={23}/></div>
         <div><span>Facturas según los filtros</span><strong>{paginacion.total}</strong></div>
-        <p>Solo se muestran facturas registradas en la base de datos. Una venta sin factura no aparece en esta lista.</p>
+        <p>Solo se muestran facturas registradas en el sistema</p>
       </section>
 
       <section className="fh-card" aria-label="Listado de facturas">
@@ -217,7 +261,7 @@ export function HistorialFacturasPage() {
         {!error && cargando && <div className="fh-state" role="status"><LoaderCircle size={26} className="fh-rotate"/><b>Consultando facturas…</b></div>}
         {!error && !cargando && !facturas.length && <div className="fh-state"><FileSearch size={38}/><strong>No encontramos facturas</strong><p>Prueba otros filtros o registra una factura desde el punto de venta.</p></div>}
         {!error && !cargando && facturas.length > 0 && <>
-          <div className="fh-table-wrap">
+          <div className="fh-table-wrap dm-desktop-only">
             <table className="fh-table">
               <thead><tr><th>Factura</th><th>Cliente</th><th>Vendedor</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>{facturas.map(f => (
@@ -238,6 +282,30 @@ export function HistorialFacturasPage() {
               ))}</tbody>
             </table>
           </div>
+          <div className="dm-mobile-list fh-mobile-list" aria-label="Facturas en formato móvil">
+            {facturas.map((f, i) => (
+              <MobileDetailCard
+                key={f.id ?? f.consecutivo}
+                indice={i}
+                titulo={f.consecutivo}
+                subtitulo={f.nombreCliente || 'Consumidor Final'}
+                monto={dinero(f.total)}
+                estado={<span className={`fh-status ${f.estado === 'EMITIDA' ? 'fh-status--ok' : 'fh-status--cancel'}`}>{f.estado === 'EMITIDA' ? <Check size={13}/> : <X size={13}/>} {f.estado}</span>}
+              >
+                <dl className="dm-card__fields">
+                  <CampoDetalle etiqueta="Venta">#{f.ventaId}</CampoDetalle>
+                  <CampoDetalle etiqueta="Vendedor">{f.vendedor || 'No disponible'}</CampoDetalle>
+                  <CampoDetalle etiqueta="Fecha">{fechaLegible(f.fechaEmision)}</CampoDetalle>
+                </dl>
+                <div className="dm-card__actions fh-mobile-actions">
+                  <button type="button" className="fh-view" disabled={cargandoDetalle} onClick={() => abrirDetalle(f.consecutivo)}><FileText size={16}/> Ver factura</button>
+                  <ReimprimirFacturaButton factura={f} onPreparada={abrirDetalle}/>
+                  {isAdmin && <EditarFacturaButton factura={f} onEditada={facturaEditada}/>}
+                  {isAdmin && <ReutilizarVentaButton factura={f}/>}
+                </div>
+              </MobileDetailCard>
+            ))}
+          </div>
           <div className="fh-pagination">
             <span>Página {paginacion.pagina} de {paginacion.totalPaginas} · {paginacion.total} facturas</span>
             <div>
@@ -247,11 +315,11 @@ export function HistorialFacturasPage() {
           </div>
         </>}
       </section>
-      <p className="fh-footer-note"><ShoppingBag size={17}/> ¿No aparece una venta? Solo las ventas para las que se confirmó «Sí, imprimir» tienen factura registrada.</p>
+      <p className="fh-footer-note"><ShoppingBag size={17}/> ¿No aparece una venta? Solo las ventas realizadas por medio del sistema tienen facturas registradas aqui</p>
       {cargandoDetalle && <div className="fh-floating-status" role="status"><LoaderCircle className="fh-rotate" size={18}/> Cargando detalle…</div>}
       {errorDetalle && <div className="fh-floating-error" role="alert"><AlertCircle size={18}/>{errorDetalle}<button type="button" onClick={()=>setErrorDetalle('')} aria-label="Cerrar error"><X size={16}/></button></div>}
       {aviso && <div className="fh-floating-success" role="status"><CheckCircle2 size={18}/>{aviso}</div>}
-      {detalle && <VistaFactura factura={detalle} onCerrar={cerrarDetalle}/>}
+      {detalle && <VistaFactura factura={detalle} onCerrar={cerrarDetalle} onReintentar={abrirDetalle}/>}
     </main>
   );
 }

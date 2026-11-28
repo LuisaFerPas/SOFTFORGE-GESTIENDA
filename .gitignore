@@ -12,6 +12,7 @@ node_modules/
 # Builds de producción
 dist/
 build/
+instaladores-gestienda/
 
 # Variables de entorno
 .env

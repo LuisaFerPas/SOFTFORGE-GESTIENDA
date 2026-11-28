@@ -1,0 +1,5 @@
+.gi-printer-control{display:grid;gap:6px;min-width:190px;max-width:100%;align-items:center}
+.gi-printer-control__label{display:grid;gap:4px;text-align:left;color:#603c26;font-weight:700;font-size:.76rem}
+.gi-printer-control__label select{max-width:100%;width:100%;border:1px solid #c49f80;border-radius:9px;background:#fff;padding:8px;color:#241911;font:inherit;font-weight:500}
+.gi-printer-control__mensaje{display:block;max-width:290px;font-size:.78rem;line-height:1.35;color:#674326}
+@media(max-width:680px){.gi-printer-control,.gi-printer-control button{width:100%;max-width:none}}

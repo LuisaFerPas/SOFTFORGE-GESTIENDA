@@ -1,21 +1,47 @@
-import React from 'react';
-import { Users } from 'lucide-react';
+import { Shield, UserCheck, Users } from 'lucide-react';
+import { MobileDetailCard, CampoDetalle } from '../../../compartido/componentes/MobileDetailCard';
+import './usuariosResponsive.css';
+
+// Se preserva el listado informativo original; la gestión real de cuentas no se altera.
+const cuentas = [
+  { id: 1, username: 'admin1', rol: 'ADMINISTRADOR', estado: 'ACTIVO', descripcion: 'Administrador Principal (Caja / Reportes)' },
+  { id: 2, username: 'admin2', rol: 'ADMINISTRADOR', estado: 'ACTIVO', descripcion: 'Administrador Secundario (Soporte)' },
+  { id: 3, username: 'vendedor', rol: 'VENDEDOR', estado: 'ACTIVO', descripcion: 'Operador de Mostrador y Ventas' }
+];
+
+function EtiquetaRol({ rol }) {
+  const admin = rol === 'ADMINISTRADOR';
+  return <span className={`dm-user-badge ${admin ? 'dm-user-badge--admin' : 'dm-user-badge--seller'}`}>
+    {admin ? <Shield size={14} aria-hidden="true"/> : <UserCheck size={14} aria-hidden="true"/>}
+    {admin ? 'Administrador' : 'Vendedor'}
+  </span>;
+}
+
+function EtiquetaEstado({ estado }) {
+  return <span className="dm-user-state">{estado === 'ACTIVO' ? 'Activo' : estado}</span>;
+}
 
 export function TablaUsuarios() {
-  return (
-    <div style={{
-      backgroundColor: '#FFF2E8',
-      border: '1px dashed #FF6600',
-      borderRadius: '12px',
-      padding: '24px',
-      textAlign: 'center',
-      color: '#532009'
-    }}>
-      <Users size={40} style={{ margin: '0 auto 12px auto', color: '#FF6600' }} />
-      <h3 style={{ fontWeight: 700, marginBottom: '6px' }}>Módulo Asignado a Juliana y Juan Camilo</h3>
-      <p style={{ fontSize: '0.9rem', color: '#877468', maxWidth: '500px', margin: '0 auto' }}>
-        Aquí se integrará la tabla de usuarios registrados (HU-0104), el modal de creación (HU-0101), la edición de datos (HU-0102) y la activación/desactivación de empleados (HU-0103).
-      </p>
+  return <section className="dm-users" aria-labelledby="dm-users-title">
+    <div className="dm-users__heading"><Users size={22} color="#bd540c" aria-hidden="true"/><h3 id="dm-users-title">Cuentas registradas en el sistema</h3></div>
+    <div className="dm-desktop-only dm-users__table-wrap">
+      <table className="dm-users__table">
+        <thead><tr><th>Usuario</th><th>Rol</th><th>Descripción</th><th>Estado</th></tr></thead>
+        <tbody>{cuentas.map(u => <tr key={u.id}>
+          <td><strong>{u.username}</strong></td>
+          <td><EtiquetaRol rol={u.rol}/></td>
+          <td>{u.descripcion}</td>
+          <td><EtiquetaEstado estado={u.estado}/></td>
+        </tr>)}</tbody>
+      </table>
     </div>
-  );
+    <div className="dm-mobile-list dm-users__cards" aria-label="Cuentas en tarjetas">
+      {cuentas.map((u,i) => <MobileDetailCard key={u.id} indice={i} titulo={u.username} estado={<><EtiquetaRol rol={u.rol}/><EtiquetaEstado estado={u.estado}/></>}>
+        <dl className="dm-card__fields">
+          <CampoDetalle etiqueta="Descripción del perfil">{u.descripcion}</CampoDetalle>
+          <CampoDetalle etiqueta="Rol">{u.rol === 'ADMINISTRADOR' ? 'Administrador' : 'Vendedor'}</CampoDetalle>
+        </dl>
+      </MobileDetailCard>)}
+    </div>
+  </section>;
 }

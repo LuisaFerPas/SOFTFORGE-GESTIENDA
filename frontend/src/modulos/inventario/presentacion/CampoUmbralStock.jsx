@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../compartido/componentes/InputNumero.jsx';
 import React from 'react';
 import { AlertCircle, HelpCircle } from 'lucide-react';
 import { validarUmbral } from '../utilidades/validarUmbral.js';
@@ -26,7 +27,7 @@ export function CampoUmbralStock({ value = '', onChange, error: errorProp, disab
         Stock mínimo de alerta
       </label>
       <div style={{ position: 'relative' }}>
-        <input
+        <InputNumero maxDigits={9} decimales={0}
           id="stockMinimoAlerta"
           type="number"
           inputMode="numeric"

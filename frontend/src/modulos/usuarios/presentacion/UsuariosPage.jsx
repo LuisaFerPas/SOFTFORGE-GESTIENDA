@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Plus, Lock } from 'lucide-react';
+import { Users, Lock } from 'lucide-react';
 import { TablaUsuarios } from './TablaUsuarios';
 import { useAuth } from '../../../compartido/contexto/AuthContext.jsx';
 import CambiarPasswordModal from './CambiarPasswordModal.jsx';
@@ -17,7 +17,7 @@ export function UsuariosPage() {
         <div>
           <h1 className="header-title" style={{ fontSize: '1.6rem' }}>Gestión de Usuarios</h1>
           <p style={{ color: '#877468', fontSize: '0.9rem' }}>
-            Control de cuentas y perfiles de acceso (Administrador y Vendedor) · HE-01
+            Control de cuentas y perfiles de acceso (Administrador y Vendedor)
           </p>
         </div>
 
@@ -46,11 +46,6 @@ export function UsuariosPage() {
               <span>Cambiar Contraseñas</span>
             </button>
           )}
-
-          <button className="btn-primary" style={{ padding: '10px 16px', fontSize: '0.9rem' }}>
-            <Plus size={18} />
-            <span>Nuevo Usuario</span>
-          </button>
 
         </div>
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowDown, ArrowLeft, ArrowRight, BadgeCheck,
-  CircleHelp, FileText, Keyboard, Lightbulb, LoaderCircle, PackageSearch,
+  CircleHelp, ExternalLink, FileText, Keyboard, Lightbulb, LoaderCircle, PackageSearch,
   Plus, RotateCcw, Search, ShieldCheck, ShoppingBag, ShoppingCart, X
 } from 'lucide-react';
 import { listarProductosApi } from '../../inventario/servicios/inventarioService';
@@ -309,6 +309,7 @@ export function VentasPage() {
         throw new Error('El servidor no devolvió la confirmación de la venta.');
       }
 
+      const facturaAuto = respuesta.data.factura ?? null;
       setConfirmacion({
         ...respuesta.data,
         medioPago,
@@ -316,7 +317,7 @@ export function VentasPage() {
           (medioPago === 'EFECTIVO' ? Number(montoRecibido) - total : 0)
       });
       setDialogoAbierto(false);
-      setFacturaGenerada(null);
+      setFacturaGenerada(facturaAuto);
       setPreguntarFactura(true);
       setCarrito([]);
       setBusqueda('');
@@ -349,10 +350,22 @@ export function VentasPage() {
           <h1>Punto de venta</h1>
           <p>Busca productos, revisa el pedido y cobra en pocos pasos.</p>
         </div>
-        <button type="button" className="pos-help-button" aria-expanded={ayudaAbierta}
-          onClick={() => setAyudaAbierta((actual) => !actual)}>
-          <CircleHelp size={18} /> {ayudaAbierta ? 'Ocultar ayuda' : '¿Cómo usarlo?'}
-        </button>
+        <div className="pos-header-actions">
+          <a
+            href="https://catalogo-vpfe.dian.gov.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pos-dian-button"
+            title="Ir al portal oficial de Facturación Electrónica de la DIAN (Abre en una nueva pestaña)"
+          >
+            <ExternalLink size={16} aria-hidden="true" />
+            <span>Factura Electrónica DIAN</span>
+          </a>
+          <button type="button" className="pos-help-button" aria-expanded={ayudaAbierta}
+            onClick={() => setAyudaAbierta((actual) => !actual)}>
+            <CircleHelp size={18} /> {ayudaAbierta ? 'Ocultar ayuda' : '¿Cómo usarlo?'}
+          </button>
+        </div>
       </header>
 
       <div className="pos-progress" aria-label="Pasos para registrar una venta">
@@ -370,6 +383,9 @@ export function VentasPage() {
             <strong>Guía rápida para el cajero</strong>
             <p><b>1.</b> Escribe un nombre o código y pulsa un producto. <b>2.</b> Ajusta las cantidades. <b>3.</b> Elige el pago, verifica el dinero y confirma.</p>
             <p className="pos-guide-shortcut"><Keyboard size={15} /> Atajo: pulsa <kbd>F2</kbd> o <kbd>/</kbd> para volver al buscador.</p>
+            <p className="pos-guide-dian">
+              <ExternalLink size={15} aria-hidden="true" /> <strong>Factura legal DIAN:</strong> Si el cliente requiere factura electrónica fiscal ante la DIAN, usa el botón superior o ingresa directamente a <a href="https://catalogo-vpfe.dian.gov.co/" target="_blank" rel="noopener noreferrer">catalogo-vpfe.dian.gov.co</a>.
+            </p>
           </div>
           <button type="button" className="pos-icon-button" aria-label="Cerrar guía" onClick={() => setAyudaAbierta(false)}><X size={18} /></button>
         </section>
@@ -384,7 +400,7 @@ export function VentasPage() {
             {precargaInfo.preciosActualizados && (
               <p>Algunos precios se actualizaron a los vigentes del catálogo.</p>
             )}
-            <p>La nueva factura solo se generará si confirmas la emisión al finalizar la venta.</p>
+           
           </div>
           <button type="button" onClick={() => setPrecargaInfo(null)} aria-label="Cerrar aviso de precarga">
             <X size={18} />
@@ -592,6 +608,7 @@ export function VentasPage() {
       <PreguntaFacturaDialog
         abierto={preguntarFactura}
         ventaId={confirmacion?.id}
+        facturaInicial={confirmacion?.factura || facturaGenerada}
         onCerrar={() => setPreguntarFactura(false)}
         onGenerada={(factura) => {
           setFacturaGenerada(factura);
