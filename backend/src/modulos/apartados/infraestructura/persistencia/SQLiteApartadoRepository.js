@@ -246,7 +246,7 @@ export class SQLiteApartadoRepository extends IApartadoRepository {
    */
   async registrarAbono(apartadoId, datosAbono) {
     const db = this.db;
-    db.exec('BEGIN TRANSACTION');
+    db.exec('BEGIN IMMEDIATE TRANSACTION');
 
     try {
       const now = new Date().toISOString();
@@ -280,7 +280,7 @@ export class SQLiteApartadoRepository extends IApartadoRepository {
       db.exec('COMMIT');
       return Number(resAbono.lastInsertRowid);
     } catch (error) {
-      db.exec('ROLLBACK');
+      if (db.isTransaction) db.exec('ROLLBACK');
       throw error;
     }
   }
@@ -308,30 +308,30 @@ export class SQLiteApartadoRepository extends IApartadoRepository {
     const db = this.db;
     const idNum = Number(id);
 
-    // 1. Verificar que el apartado existe y está ACTIVO
-    const fila = db.prepare('SELECT id, estado FROM apartados WHERE id = ?').get(idNum);
-    if (!fila) {
-      const err = new Error('Apartado no encontrado.');
-      err.status = 404;
-      throw err;
-    }
-    if (fila.estado !== 'ACTIVO') {
-      const err = new Error(`Solo se puede cancelar un apartado ACTIVO. Estado actual: ${fila.estado}.`);
-      err.status = 409;
-      throw err;
-    }
-
-    // 2. Leer los productos reservados
-    const productos = db.prepare(`
-      SELECT producto_id, cantidad
-      FROM apartado_productos
-      WHERE apartado_id = ?
-    `).all(idNum);
-
-    // 3. Transacción atómica: cambiar estado + devolver stock
-    db.exec('BEGIN TRANSACTION');
+    // Transacción atómica serializada (BEGIN IMMEDIATE) desde la lectura inicial
+    db.exec('BEGIN IMMEDIATE TRANSACTION');
     try {
-      // Cancelar el apartado
+      // 1. Verificar que el apartado existe y está ACTIVO
+      const fila = db.prepare('SELECT id, estado FROM apartados WHERE id = ?').get(idNum);
+      if (!fila) {
+        const err = new Error('Apartado no encontrado.');
+        err.status = 404;
+        throw err;
+      }
+      if (fila.estado !== 'ACTIVO') {
+        const err = new Error(`Solo se puede cancelar un apartado ACTIVO. Estado actual: ${fila.estado}.`);
+        err.status = 409;
+        throw err;
+      }
+
+      // 2. Leer los productos reservados
+      const productos = db.prepare(`
+        SELECT producto_id, cantidad
+        FROM apartado_productos
+        WHERE apartado_id = ?
+      `).all(idNum);
+
+      // 3. Cancelar el apartado
       db.prepare(`
         UPDATE apartados SET estado = 'CANCELADO' WHERE id = ?
       `).run(idNum);
@@ -360,7 +360,7 @@ export class SQLiteApartadoRepository extends IApartadoRepository {
       db.exec('COMMIT');
       return { cancelado: true, productosDevueltos: productos.map(p => p.producto_id) };
     } catch (error) {
-      db.exec('ROLLBACK');
+      if (db.isTransaction) db.exec('ROLLBACK');
       throw error;
     }
   }

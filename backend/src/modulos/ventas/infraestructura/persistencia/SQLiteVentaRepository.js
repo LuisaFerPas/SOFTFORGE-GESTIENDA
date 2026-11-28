@@ -28,7 +28,7 @@ export class SQLiteVentaRepository extends IVentaRepository {
 
   async guardar(venta, detalles, pago, registrarSalida = null) {
     const db = this.db;
-    db.exec('BEGIN TRANSACTION');
+    db.exec('BEGIN IMMEDIATE TRANSACTION');
     try {
       const buscar = db.prepare(`
         SELECT id, nombre, stock_actual, precio_venta_unitario
@@ -133,7 +133,7 @@ export class SQLiteVentaRepository extends IVentaRepository {
       }
       return { id: ventaId, total, medioPago: pago.medioPago, cambio, advertencias };
     } catch (error) {
-      db.exec('ROLLBACK');
+      if (db.isTransaction) db.exec('ROLLBACK');
       throw error;
     }
   }

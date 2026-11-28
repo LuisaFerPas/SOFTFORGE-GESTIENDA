@@ -187,31 +187,30 @@ export class SQLiteProductoRepository extends IProductoRepository {
   }) {
     const id = Number(productoId);
     const cant = Number(cantidad);
-
-    const filaActual = this.db.prepare('SELECT stock_actual, costo_compra FROM products WHERE id = ?').get(id);
-    if (!filaActual) {
-      throw new Error(`Producto con ID ${id} no encontrado.`);
-    }
-
-    const stockAnterior = Number(filaActual.stock_actual) || 0;
-    let stockNuevo = stockAnterior;
-
-    if (tipo === TipoMovimientoStock.ENTRADA || tipo === TipoMovimientoStock.AJUSTE_POSITIVO) {
-      stockNuevo = stockAnterior + cant;
-    } else if (
-      tipo === TipoMovimientoStock.SALIDA_VENTA ||
-      tipo === TipoMovimientoStock.AJUSTE_NEGATIVO ||
-      tipo === TipoMovimientoStock.MERMA
-    ) {
-      // RV-15: las ventas pueden dejar saldo negativo; los ajustes mantienen la regla previa.
-      stockNuevo = tipo === TipoMovimientoStock.SALIDA_VENTA
-        ? stockAnterior - cant : Math.max(0, stockAnterior - cant);
-    }
-
     const ahora = new Date().toISOString();
 
-    this.db.exec('BEGIN TRANSACTION;');
+    this.db.exec('BEGIN IMMEDIATE;');
     try {
+      const filaActual = this.db.prepare('SELECT stock_actual, costo_compra FROM products WHERE id = ?').get(id);
+      if (!filaActual) {
+        throw new Error(`Producto con ID ${id} no encontrado.`);
+      }
+
+      const stockAnterior = Number(filaActual.stock_actual) || 0;
+      let stockNuevo = stockAnterior;
+
+      if (tipo === TipoMovimientoStock.ENTRADA || tipo === TipoMovimientoStock.AJUSTE_POSITIVO) {
+        stockNuevo = stockAnterior + cant;
+      } else if (
+        tipo === TipoMovimientoStock.SALIDA_VENTA ||
+        tipo === TipoMovimientoStock.AJUSTE_NEGATIVO ||
+        tipo === TipoMovimientoStock.MERMA
+      ) {
+        // RV-15: las ventas pueden dejar saldo negativo; los ajustes mantienen la regla previa.
+        stockNuevo = tipo === TipoMovimientoStock.SALIDA_VENTA
+          ? stockAnterior - cant : Math.max(0, stockAnterior - cant);
+      }
+
       if (tipo === TipoMovimientoStock.ENTRADA) {
         this.db.prepare(`
           UPDATE products
@@ -241,7 +240,7 @@ export class SQLiteProductoRepository extends IProductoRepository {
         stockNuevo
       };
     } catch (error) {
-      this.db.exec('ROLLBACK;');
+      if (this.db.isTransaction) this.db.exec('ROLLBACK;');
       throw error;
     }
   }
