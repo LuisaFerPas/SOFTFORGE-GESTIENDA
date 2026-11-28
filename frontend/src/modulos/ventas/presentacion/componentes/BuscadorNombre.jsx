@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../../compartido/componentes/InputNumero.jsx';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, Plus, Minus, X, Check, Loader2 } from 'lucide-react';
 import { buscarProductosPorNombreApi } from '../../servicios/ventasService';
@@ -338,7 +339,7 @@ export function BuscadorNombre({ onAgregar, onSeleccionar }) {
                     >
                       <Minus size={15} />
                     </button>
-                    <input
+                    <InputNumero maxDigits={8} decimales={0}
                       type="number"
                       min="1"
                       value={cant}

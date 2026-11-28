@@ -12,6 +12,8 @@ import { ReimprimirFacturaButton } from './componentes/ReimprimirFacturaButton';
 import { EditarFacturaButton } from './componentes/EditarFacturaButton';
 import { ReutilizarVentaButton } from './componentes/ReutilizarVentaButton';
 import './HistorialFacturasPage.css';
+import { ControlImpresionComprobante } from './componentes/ControlImpresionComprobante';
+import { obtenerItemsFactura, facturaListaParaImprimir } from './detalleFacturaSeguro.js';
 import { MobileDetailCard, CampoDetalle } from '../../../compartido/componentes/MobileDetailCard';
 import './facturasMobile.css';
 
@@ -27,10 +29,11 @@ function fechaLegible(valor) {
   return new Intl.DateTimeFormat('es-CO', { dateStyle:'medium', timeStyle:'short' }).format(fecha);
 }
 
-function VistaFactura({ factura, onCerrar }) {
+function VistaFactura({ factura, onCerrar, onReintentar }) {
   const cerrarRef = useRef(null);
   const previoRef = useRef(null);
-  const imprimir = factura?.estado === 'EMITIDA';
+  const items = obtenerItemsFactura(factura);
+  const imprimir = facturaListaParaImprimir(factura);
 
   useEffect(() => {
     previoRef.current = document.activeElement;
@@ -57,7 +60,6 @@ function VistaFactura({ factura, onCerrar }) {
   }, [onCerrar]);
 
   if (!factura) return null;
-  const items = Array.isArray(factura.items) ? factura.items : [];
 
   return createPortal(
     <div className="fh-overlay">
@@ -108,6 +110,13 @@ function VistaFactura({ factura, onCerrar }) {
             <p className="fh-ticket-footer">Gracias por tu compra.</p>
             <p className="fh-ticket-legal">Comprobante interno de venta. No constituye factura electrónica validada por la DIAN.</p>
           </div>
+          {items.length === 0 && (
+            <div className="fh-ticket-missing" role="alert">
+              <strong>Sin detalle de productos</strong>
+              <span>La consulta no devolvió las líneas de esta factura. Se ha desactivado la impresión para evitar entregar un comprobante incompleto.</span>
+              <button type="button" onClick={() => onReintentar?.(factura.consecutivo)}>Volver a cargar la factura</button>
+            </div>
+          )}
           <div className="fh-print-notice" role="note">
             <CircleHelp size={19} />
             <span>Se abrirá el cuadro de impresión del navegador. La impresión física depende del dispositivo y de que confirmes esa acción.</span>
@@ -115,9 +124,7 @@ function VistaFactura({ factura, onCerrar }) {
         </div>
         <footer className="fh-modal-footer">
           <button type="button" className="fh-btn fh-btn--subtle" onClick={onCerrar}>Cerrar vista</button>
-          <button type="button" className="fh-btn fh-btn--primary" onClick={() => window.print()} disabled={!imprimir}>
-            <Printer size={18} /> Imprimir comprobante
-          </button>
+          <ControlImpresionComprobante permitido={imprimir} />
         </footer>
       </section>
     </div>, document.body
@@ -300,7 +307,7 @@ export function HistorialFacturasPage() {
       {cargandoDetalle && <div className="fh-floating-status" role="status"><LoaderCircle className="fh-rotate" size={18}/> Cargando detalle…</div>}
       {errorDetalle && <div className="fh-floating-error" role="alert"><AlertCircle size={18}/>{errorDetalle}<button type="button" onClick={()=>setErrorDetalle('')} aria-label="Cerrar error"><X size={16}/></button></div>}
       {aviso && <div className="fh-floating-success" role="status"><CheckCircle2 size={18}/>{aviso}</div>}
-      {detalle && <VistaFactura factura={detalle} onCerrar={cerrarDetalle}/>}
+      {detalle && <VistaFactura factura={detalle} onCerrar={cerrarDetalle} onReintentar={abrirDetalle}/>}
     </main>
   );
 }

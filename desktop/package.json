@@ -1,0 +1,62 @@
+{
+  "name": "gestienda-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestienda escritorio para Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "co.com.softforge.gestienda",
+    "productName": "Gestienda Don Mati",
+    "directories": {
+      "output": "../instaladores-gestienda"
+    },
+    "files": [
+      "main.cjs",
+      "backendLauncher.cjs",
+      "preload.cjs",
+      "printContract.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist",
+        "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "src/**",
+          "node_modules/**",
+          "package.json",
+          "!**/.env",
+          "!**/*.db",
+          "!**/*.sqlite",
+          "!**/*.db-*",
+          "!**/tests/**",
+          "!**/scripts/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

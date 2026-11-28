@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScanBarcode } from 'lucide-react';
+import { Focus, ScanBarcode } from 'lucide-react';
 
 /**
  * HU-0301.3: Componente de entrada para pistola de código de barras.
@@ -18,10 +18,24 @@ export function InputCodigoBarras({ onBuscar, deshabilitado }) {
     }
   }, [deshabilitado]);
 
+  // Atajo opcional: no roba el foco al escribir en otro campo.
+  useEffect(() => {
+    function enfocarLector(evento) {
+      if (!evento.ctrlKey || !evento.altKey || evento.key.toLowerCase() !== 'b') return;
+      if (deshabilitado) return;
+      evento.preventDefault();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+    window.addEventListener('keydown', enfocarLector);
+    return () => window.removeEventListener('keydown', enfocarLector);
+  }, [deshabilitado]);
+
   const handleKeyDown = async (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const codigoLimpio = codigo.trim();
+      // Leer directamente del input evita perder caracteres en lectores muy rápidos.
+      const codigoLimpio = e.currentTarget.value.trim();
       
       if (!codigoLimpio || procesando.current) return;
       procesando.current = true;
@@ -75,7 +89,13 @@ export function InputCodigoBarras({ onBuscar, deshabilitado }) {
           }}
         />
       </div>
-      <span style={{ fontSize: '0.76rem', color: '#604739' }}>Compatible con lectores USB configurados como teclado. Enfoca este campo para escanear.</span>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'9px',flexWrap:'wrap'}}>
+        <span style={{ fontSize: '0.76rem', color: '#604739' }}>Lector USB tipo teclado: escanea y pulsa Enter. Atajo Ctrl + Alt + B.</span>
+        <button type="button" disabled={deshabilitado} onClick={() => inputRef.current?.focus()}
+          style={{display:'inline-flex',alignItems:'center',gap:'6px',border:'1px solid #b66a36',background:'#fff6ed',color:'#653716',borderRadius:'9px',padding:'7px 10px',fontWeight:700,cursor:'pointer'}}>
+          <Focus size={15} aria-hidden="true" /> Enfocar lector
+        </button>
+      </div>
       {errorLocal && (
         <span style={{ color: '#DC2626', fontSize: '0.85rem', fontWeight: 'bold' }}>
           {errorLocal}

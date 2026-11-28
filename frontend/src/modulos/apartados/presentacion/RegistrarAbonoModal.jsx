@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../compartido/componentes/InputNumero.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { registrarAbono } from '../servicios/apartadosService.js';
 import { validarAbono } from '../utilidades/validarAbono.js';
@@ -18,9 +19,13 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef(null);
+  const enviandoRef = useRef(false);
+  const [redIncierta, setRedIncierta] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
+    enviandoRef.current = false;
+    setRedIncierta(false);
     setMonto('');
     setMedioPago('EFECTIVO');
     setEnviando(false);
@@ -51,7 +56,7 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
   const saldoPendiente = numeroSeguro(apartado.saldoPendiente);
   const validacion = validarAbono(monto, saldoPendiente);
   const mostrarError = monto !== '' && !validacion.valido;
-  const puedeEnviar = validacion.valido && !enviando;
+  const puedeEnviar = validacion.valido && !enviando && !redIncierta;
 
   const cerrar = () => {
     if (!enviando) onClose?.();
@@ -59,8 +64,8 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
 
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
-    if (!puedeEnviar) return;
-
+    if (!puedeEnviar || enviandoRef.current) return;
+    enviandoRef.current = true;
     setEnviando(true);
     setError('');
 
@@ -70,11 +75,16 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
         medioPago
       });
     } catch (err) {
-      setError(err?.message || 'No se pudo registrar el abono.');
+      const texto = err?.message || 'No se pudo registrar el abono.';
+      const incierto = /failed to fetch|network|timeout|no hay conexi[oó]n|abort/i.test(texto);
+      setRedIncierta(incierto);
+      setError(incierto ? 'No se pudo confirmar el registro. Cierra y revisa el historial antes de reintentar, para evitar un abono duplicado.' : texto);
+      enviandoRef.current = false;
       setEnviando(false);
       return;
     }
 
+    enviandoRef.current = false;
     setEnviando(false);
     onRegistrado?.();
   };
@@ -119,11 +129,12 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
           <label htmlFor="monto-abono" style={estilos.etiqueta}>
             Monto del abono
           </label>
-          <input
+          <InputNumero maxDigits={12} decimales={2}
             id="monto-abono"
             ref={inputRef}
             type="number"
-            min="0"
+            min="0.01"
+            max={saldoPendiente}
             step="0.01"
             inputMode="decimal"
             value={monto}
@@ -133,6 +144,10 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
             style={estilos.input}
           />
 
+          <div className="apx-abono-quick" aria-label="Abonos rápidos">
+            <button type="button" disabled={enviando || redIncierta || saldoPendiente <= 0} onClick={()=>setMonto(String(Math.max(0.01, Number((saldoPendiente/2).toFixed(2)))))}>50 % del saldo</button>
+            <button type="button" disabled={enviando || redIncierta || saldoPendiente <= 0} onClick={()=>setMonto(String(saldoPendiente))}>Liquidar saldo</button>
+          </div>
           {mostrarError ? (
             <p role="alert" style={estilos.advertencia}>
               {validacion.error}
@@ -161,6 +176,7 @@ export function RegistrarAbonoModal({ isOpen, apartado, onClose, onRegistrado })
               {error}
             </p>
           ) : null}
+          {redIncierta && <p role="status" className="apx-abono-warning">Verifica en Apartados activos si este abono quedó guardado. Para repetir el intento, cierra la ventana y vuelve a abrirla tras comprobar el saldo.</p>}
 
           <footer style={estilos.acciones}>
             <button

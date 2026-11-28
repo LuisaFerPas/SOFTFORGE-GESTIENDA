@@ -109,3 +109,20 @@
   #historial-impresion * { color:#000 !important; background:transparent !important; }
   #historial-impresion .fh-ticket-logo { border:2px solid #000; }
 }
+
+/* GESTIENDA_TICKET_PRINT_FIX_V1: no recortar tickets largos al imprimir en Windows / Electron. */
+.fh-ticket-missing { display:grid; gap:7px; margin:12px auto; padding:12px; max-width:450px; background:#fff0e9; color:#7c2613; border:1px solid #f2ad93; border-radius:10px; font-size:12px; line-height:1.5; }
+.fh-ticket-missing strong { font-size:13px; }
+.fh-ticket-missing button { justify-self:start; padding:8px 11px; border-radius:8px; background:white; border:1px solid #ae5d34; color:#873912; cursor:pointer; font-weight:800; }
+@media print {
+  @page { margin:3mm; }
+  html, body { height:auto !important; overflow:visible !important; background:white !important; }
+  body > #root { display:none !important; }
+  .fh-overlay { position:static !important; inset:auto !important; display:block !important; width:100% !important; height:auto !important; padding:0 !important; background:transparent !important; backdrop-filter:none !important; }
+  .fh-modal { display:block !important; position:static !important; overflow:visible !important; height:auto !important; max-height:none !important; width:100% !important; max-width:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; animation:none !important; }
+  .fh-modal-body { display:block !important; position:static !important; overflow:visible !important; height:auto !important; max-height:none !important; padding:0 !important; }
+  .fh-modal-head, .fh-modal-footer, .fh-print-notice, .fh-ticket-missing { display:none !important; }
+  #historial-impresion { position:static !important; display:block !important; width:72mm !important; max-width:none !important; height:auto !important; overflow:visible !important; margin:0 auto !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; break-inside:auto !important; }
+  #historial-impresion, #historial-impresion * { visibility:visible !important; }
+  #historial-impresion .fh-ticket-item { break-inside:avoid; page-break-inside:avoid; }
+}

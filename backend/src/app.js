@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import { db } from './infraestructura/database/conexion.js';
 import { inicializarEsquema } from './infraestructura/database/esquema.js';
@@ -52,7 +53,10 @@ inicializarEsquema();
 
 export const app = express();
 app.use(cors({
-  origin: '*',
+  // En Electron, solo la interfaz local autorizada puede usar el backend mediante CORS.
+  origin: process.env.GESTIENDA_SERVE_WEB_DIR
+    ? `http://127.0.0.1:${process.env.PORT || 3000}`
+    : '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -120,8 +124,8 @@ const impresoraMockAdapter = new ImpresoraMockAdapter(); // Instancia del Mock p
 const ventaService = new VentaService(ventaRepository, eventBus, stockVentasService);
 const facturacionService = new FacturacionService(ventaRepository, impresoraMockAdapter);
 const ventaController = new VentaController(ventaService, facturacionService, productoRepository, productoService, db);
-app.use('/api/ventas', crearVentasRoutes(ventaController));
 app.use('/api/ventas/facturas', crearConsultaFacturasRoutes(db));
+app.use('/api/ventas', crearVentasRoutes(ventaController));
 app.use('/api/ventas/facturas', crearEdicionFacturasRoutes(db));
 
 // Módulo Apartados
@@ -137,6 +141,17 @@ app.use('/api/reportes', crearReportesRoutes(reporteController));
 app.use('/api/estadisticas', crearReportesRoutes(reporteController)); // Alias HE-09
 app.use('/api/pagos/dia/totales', crearTotalesCajaRoutes(db)); // HU-0802 (Javier)
 app.use('/api/pagos', crearPagosRoutes(db)); // HU-0801
+
+// Modo Electron: servir la compilación de React desde el mismo backend local.
+// Fuera de Electron, Vite y las rutas de API mantienen el comportamiento anterior.
+if (process.env.GESTIENDA_SERVE_WEB_DIR) {
+  const webDir = path.resolve(process.env.GESTIENDA_SERVE_WEB_DIR);
+  app.use(express.static(webDir, { index: false }));
+  app.get(/.*/, (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+    return res.sendFile(path.join(webDir, 'index.html'));
+  });
+}
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

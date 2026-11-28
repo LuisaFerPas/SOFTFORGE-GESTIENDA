@@ -1,5 +1,5 @@
-import React from 'react';
-import { Calendar, Package, Phone, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, ChevronDown, ChevronUp, Package, Phone, User } from 'lucide-react';
 import { formatCOP } from '../../inventario/utilidades/formatoMoneda.js';
 
 const ETIQUETAS_MEDIO_PAGO = {
@@ -12,6 +12,7 @@ const ETIQUETAS_MEDIO_PAGO = {
  * HU-0702 — Tarjeta de un apartado activo con su historial de abonos.
  */
 export function TarjetaApartado({ apartado, onRegistrarAbono, onCancelar }) {
+  const [detalles, setDetalles] = useState(false);
   const total = numeroSeguro(apartado?.totalProductos);
   const saldo = numeroSeguro(apartado?.saldoPendiente);
   const abonado = Math.max(0, total - saldo);
@@ -50,6 +51,10 @@ export function TarjetaApartado({ apartado, onRegistrarAbono, onCancelar }) {
         <DatoResumen etiqueta="Saldo pendiente" valor={formatCOP.format(saldo)} color="#DC2626" destacado />
       </div>
 
+      <button className="apx-details-toggle" type="button" aria-expanded={detalles} onClick={() => setDetalles(v=>!v)}>
+        {detalles ? <ChevronUp size={17}/> : <ChevronDown size={17}/>} {detalles ? 'Ocultar detalles' : 'Ver productos y abonos'}
+      </button>
+      <div className="apx-card-extra" data-open={detalles}>
       <section style={estilos.seccion}>
         <h3 style={estilos.tituloSeccion}>
           <Package size={16} />
@@ -96,9 +101,10 @@ export function TarjetaApartado({ apartado, onRegistrarAbono, onCancelar }) {
         )}
       </section>
 
+      </div>
       <footer style={estilos.acciones}>
         {typeof onCancelar === 'function' ? (
-          <button type="button" onClick={() => onCancelar(apartado)} style={estilos.botonSecundario}>
+          <button type="button" title="Acción irreversible: se devuelve el stock" onClick={() => onCancelar(apartado)} style={estilos.botonSecundario}>
             Cancelar apartado
           </button>
         ) : null}
@@ -138,7 +144,7 @@ function construirHistorial(apartado) {
     fechaHora: apartado?.fechaCreacion
   };
 
-  const adicionales = (apartado?.abonosAdicionales ?? []).map((abono, indice) => ({
+  const adicionales = (Array.isArray(apartado?.abonosAdicionales) ? apartado.abonosAdicionales : []).map((abono, indice) => ({
     clave: `abono-adicional-${indice}`,
     etiqueta: 'Abono',
     monto: numeroSeguro(abono.monto),

@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../compartido/componentes/InputNumero.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
@@ -355,7 +356,7 @@ export function ProductoModal({
                     </span>
                   )}
                 </label>
-                <input
+                <input maxLength={64}
                   ref={inputCodigoRef}
                   type="text"
                   required
@@ -383,7 +384,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Código de Barras (EAN / UPC)
                 </label>
-                <input
+                <input maxLength={64}
                   type="text"
                   disabled={guardando}
                   value={codigoBarras}
@@ -408,7 +409,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Nombre del Producto *
                 </label>
-                <input
+                <input maxLength={150}
                   type="text"
                   required
                   disabled={guardando}
@@ -462,7 +463,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Marca / Fabricante
                 </label>
-                <input
+                <input maxLength={100}
                   type="text"
                   disabled={guardando}
                   value={marca}
@@ -511,7 +512,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Costo de Compra ($)
                 </label>
-                <input
+                <InputNumero maxDigits={12} decimales={2}
                   type="number"
                   min="0"
                   step="100"
@@ -537,7 +538,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Precio Venta Público ($) *
                 </label>
-                <input
+                <InputNumero maxDigits={12} decimales={2}
                   type="number"
                   min="0"
                   step="100"
@@ -564,7 +565,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Precio al Por Mayor ($)
                 </label>
-                <input
+                <InputNumero maxDigits={12} decimales={2}
                   type="number"
                   min="0"
                   step="100"
@@ -590,7 +591,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   IVA (%)
                 </label>
-                <input
+                <InputNumero maxDigits={3} decimales={2}
                   type="number"
                   min="0"
                   max="100"
@@ -676,7 +677,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   {esEdicion ? 'Stock Actual (Solo lectura)' : 'Cantidad Inicial de Unidades'}
                 </label>
-                <input
+                <InputNumero maxDigits={9} decimales={0}
                   type="number"
                   min="0"
                   disabled={esEdicion || guardando}
@@ -707,7 +708,7 @@ export function ProductoModal({
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#4A3B32', marginBottom: '6px' }}>
                   Stock Mínimo para Alerta (Default: 10)
                 </label>
-                <input
+                <InputNumero maxDigits={9} decimales={0}
                   type="number"
                   min="0"
                   step="1"

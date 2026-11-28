@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../compartido/componentes/InputNumero.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search, Package, CheckCircle } from 'lucide-react';
 import { obtenerProductoPorCodigoApi, registrarEntradaStockApi } from '../servicios/inventarioService.js';
@@ -140,7 +141,7 @@ export function EntradaStockModal({ isOpen, onClose, onSuccess }) {
             {/* Buscador de Código (HU-0601.1) */}
             <label style={styles.label}>Escanear o Buscar Producto:</label>
             <div style={styles.searchRow}>
-              <input 
+              <input maxLength={64} 
                 ref={inputCodigoRef}
                 type="text" 
                 style={{...styles.input, marginBottom: 0}} 
@@ -175,7 +176,7 @@ export function EntradaStockModal({ isOpen, onClose, onSuccess }) {
             <div style={styles.row}>
               <div style={styles.col}>
                 <label style={styles.label}>Cantidad a Ingresar:</label>
-                <input 
+                <InputNumero maxDigits={8} decimales={0} 
                   type="number" 
                   min="1" 
                   step="1"
@@ -188,7 +189,7 @@ export function EntradaStockModal({ isOpen, onClose, onSuccess }) {
               </div>
               <div style={styles.col}>
                 <label style={styles.label}>Costo Unitario Compra:</label>
-                <input 
+                <InputNumero maxDigits={12} decimales={2} 
                   type="number" 
                   min="0"
                   style={styles.input} 
@@ -200,7 +201,7 @@ export function EntradaStockModal({ isOpen, onClose, onSuccess }) {
             </div>
 
             <label style={styles.label}>Proveedor / Factura:</label>
-            <input 
+            <input maxLength={120} 
               type="text" 
               style={styles.input} 
               placeholder="Nombre del proveedor o # de factura"
@@ -209,7 +210,7 @@ export function EntradaStockModal({ isOpen, onClose, onSuccess }) {
             />
 
             <label style={styles.label}>Notas Adicionales:</label>
-            <input 
+            <input maxLength={400} 
               type="text" 
               style={styles.input} 
               placeholder="Observaciones opcionales"

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   PlusCircle, 
   Clock, 
-  Search
+  Search, CircleHelp, X
 } from 'lucide-react';
 import { ListaApartadosActivos } from './ListaApartadosActivos';
 import { CrearApartadoModal } from './CrearApartadoModal';
@@ -11,6 +11,7 @@ import './apartadosResponsive.css';
 export function ApartadosPage() {
   const [tabActiva, setTabActiva] = useState('activos');
   const [filtroBusqueda, setFiltroBusqueda] = useState('');
+  const [mostrarAyudaListado, setMostrarAyudaListado] = useState(false);
   const [refresh, setRefresh] = useState(0); // Para recargar la lista
 
   const handleApartadoCreado = () => {
@@ -67,6 +68,16 @@ export function ApartadosPage() {
 
       {tabActiva === 'activos' && (
         <div>
+          <div className="apx-list-toolbar">
+            <button type="button" aria-expanded={mostrarAyudaListado} onClick={() => setMostrarAyudaListado(v=>!v)}>
+              <CircleHelp size={17}/> {mostrarAyudaListado ? 'Ocultar guía' : 'Ayuda para apartados'}
+            </button>
+          </div>
+          {mostrarAyudaListado && <div className="apx-list-help" role="note">
+            <strong>Gestión de apartados activos</strong>
+            <p><b>Registrar abono:</b> añade un pago parcial o liquida el saldo. <b>Ver detalles:</b> consulta productos y pagos en móvil.
+              <b> Cancelar apartado:</b> libera las unidades reservadas y es irreversible; el historial se conserva.</p>
+          </div>}
           <div className="apartados-search-row">
             <div className="apartados-search-field">
               <Search size={18} style={{ position: 'absolute', left: '12px', top: '10px', color: '#9CA3AF' }} />
@@ -76,13 +87,14 @@ export function ApartadosPage() {
                 placeholder="Buscar por cliente o código AP-XXXX..."
                 value={filtroBusqueda}
                 onChange={(e) => setFiltroBusqueda(e.target.value)}
-                style={{ width: '100%', padding: '9px 12px 9px 38px', borderRadius: '8px', border: '1px solid #D1D5DB', fontSize: '0.9rem', outline: 'none', backgroundColor: '#FFFDF7' }}
+                style={{ width: '100%', padding: filtroBusqueda ? '9px 40px 9px 38px' : '9px 12px 9px 38px', borderRadius: '8px', border: '1px solid #D1D5DB', fontSize: '0.9rem', outline: 'none', backgroundColor: '#FFFDF7' }}
               />
+              {filtroBusqueda && <button type="button" className="apx-search-clear" onClick={() => setFiltroBusqueda('')} aria-label="Limpiar búsqueda" title="Limpiar búsqueda"><X size={16}/></button>}
             </div>
           </div>
 
           {/* Le pasamos la key para forzar el re-render al crear un apartado */}
-          <ListaApartadosActivos key={refresh} filtro={filtroBusqueda} />
+          <ListaApartadosActivos key={refresh} filtro={filtroBusqueda} onCrear={() => setTabActiva('nuevo')} />
         </div>
       )}
 

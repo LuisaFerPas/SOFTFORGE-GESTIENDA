@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { listarApartadosActivos, cancelarApartado } from '../servicios/apartadosService.js';
 import { TarjetaApartado } from './TarjetaApartado.jsx';
 import { RegistrarAbonoModal } from './RegistrarAbonoModal.jsx';
+import './apartadosActivosUX.css';
 
 /**
  * HU-0702 — Lista de apartados ACTIVOS con búsqueda y registro de abonos.
  * HU-0703 — Incluye modal de confirmación para cancelar apartados.
  */
-export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) {
+export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar, onCrear }) {
   const [apartados, setApartados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -18,6 +19,8 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
   const [apartadoACancelar, setApartadoACancelar] = useState(null);
   const [cancelando, setCancelando] = useState(false);
   const [errorCancelacion, setErrorCancelacion] = useState('');
+  const [aceptaCancelacion, setAceptaCancelacion] = useState(false);
+  const cancelandoRef = React.useRef(false);
 
   useEffect(() => {
     let activo = true;
@@ -62,12 +65,14 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
   // HU-0703: Abrir modal de confirmación
   const pedirConfirmacionCancelacion = (apartado) => {
     setApartadoACancelar(apartado);
+    setAceptaCancelacion(false);
     setErrorCancelacion('');
   };
 
   // HU-0703: Confirmar y ejecutar la cancelación
   const confirmarCancelacion = async () => {
-    if (!apartadoACancelar) return;
+    if (!apartadoACancelar || !aceptaCancelacion || cancelandoRef.current) return;
+    cancelandoRef.current = true;
     setCancelando(true);
     setErrorCancelacion('');
     try {
@@ -78,9 +83,20 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
     } catch (err) {
       setErrorCancelacion(err?.message || 'No se pudo cancelar el apartado. Intenta de nuevo.');
     } finally {
+      cancelandoRef.current = false;
       setCancelando(false);
     }
   };
+
+  // Escape permite abandonar una confirmación sin ejecutar cambios.
+  useEffect(() => {
+    if (!apartadoACancelar || cancelando) return undefined;
+    const cerrarConEscape = (evento) => {
+      if (evento.key === 'Escape') { setApartadoACancelar(null); setAceptaCancelacion(false); }
+    };
+    window.addEventListener('keydown', cerrarConEscape);
+    return () => window.removeEventListener('keydown', cerrarConEscape);
+  }, [apartadoACancelar, cancelando]);
 
   if (cargando) {
     return <p style={estilos.mensaje}>Consultando apartados activos...</p>;
@@ -102,11 +118,14 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
   }
 
   if (visibles.length === 0) {
-    return <p role="status" style={estilos.mensaje}>{termino ? 'No encontramos apartados que coincidan con tu búsqueda.' : 'Todavía no hay apartados activos. Puedes crear uno desde la pestaña Nuevo apartado.'}</p>;
+    return <div className="apx-empty-active" role="status"><p>{termino ? 'No encontramos apartados que coincidan con tu búsqueda.' : 'Todavía no hay apartados activos.'}</p>
+      {!termino && <button type="button" onClick={() => onCrear?.()}>Crear mi primer apartado</button>}
+    </div>;
   }
 
   return (
     <>
+      <div className="apx-active-count" role="status">{visibles.length} {visibles.length === 1 ? 'apartado activo' : 'apartados activos'}</div>
       <div className="apartados-list">
         {visibles.map((apartado) => (
           <TarjetaApartado
@@ -128,7 +147,7 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
       {/* HU-0703.4: Modal de confirmación de cancelación */}
       {apartadoACancelar && (
         <div style={estilos.fondoModal}>
-          <div role="dialog" aria-modal="true" style={estilos.modal}>
+          <div role="dialog" aria-modal="true" aria-label="Confirmar cancelación de apartado" className="apx-cancel-modal" style={estilos.modal}>
             <h2 style={estilos.tituloModal}>¿Cancelar apartado?</h2>
             <p style={estilos.textoModal}>
               Estás a punto de cancelar el apartado{' '}
@@ -139,11 +158,12 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
               Los productos reservados volverán al inventario disponible. Esta acción no se puede deshacer.
             </p>
 
+            <label className="apx-cancel-check"><input type="checkbox" checked={aceptaCancelacion} disabled={cancelando} onChange={e=>setAceptaCancelacion(e.target.checked)}/> Entiendo que la cancelación no se puede deshacer y que el inventario se liberará.</label>
             {errorCancelacion && (
               <p style={estilos.errorModal}>{errorCancelacion}</p>
             )}
 
-            <div style={estilos.accionesModal}>
+            <div className="apx-cancel-buttons" style={estilos.accionesModal}>
               <button
                 type="button"
                 onClick={() => setApartadoACancelar(null)}
@@ -155,8 +175,8 @@ export function ListaApartadosActivos({ filtro = '', version = 0, onCancelar }) 
               <button
                 type="button"
                 onClick={confirmarCancelacion}
-                disabled={cancelando}
-                style={estilos.botonConfirmar}
+                disabled={cancelando || !aceptaCancelacion}
+                style={{...estilos.botonConfirmar, opacity: aceptaCancelacion && !cancelando ? 1 : .55}}
               >
                 {cancelando ? 'Cancelando...' : 'Sí, cancelar apartado'}
               </button>

@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../../compartido/componentes/InputNumero.jsx';
 import { AlertCircle, ArrowRight, BadgeCheck, Banknote, CheckCircle2, CircleHelp, CreditCard, Lightbulb, LoaderCircle, ShieldCheck, Smartphone, WalletCards } from 'lucide-react';
 
 const formato = (valor) => new Intl.NumberFormat('es-CO', {
@@ -96,7 +97,7 @@ export function PanelCobro({
             <label className="pos-field-label" htmlFor="pos-recibido">¿Cuánto dinero entregó el cliente?</label>
             <div className={`pos-money-field ${falta !== null ? 'pos-money-field--invalid' : ''}`}>
               <span aria-hidden="true">$</span>
-              <input
+              <InputNumero maxDigits={12} decimales={2}
                 id="pos-recibido"
                 aria-invalid={falta !== null}
                 aria-describedby={falta !== null ? 'pos-recibido-error' : undefined}
@@ -169,7 +170,7 @@ export function PanelCobro({
                 <label className="pos-field-label" htmlFor="pos-monto-efectivo">Efectivo</label>
                 <div className="pos-money-field">
                   <span aria-hidden="true">$</span>
-                  <input id="pos-monto-efectivo" type="number" inputMode="decimal"
+                  <InputNumero maxDigits={12} decimales={2} id="pos-monto-efectivo" type="number" inputMode="decimal"
                     min="0" step="0.01" placeholder="Ej. 5000" required
                     value={montoEfectivo} disabled={deshabilitado}
                     onChange={(e) => setMontoEfectivo(e.target.value)} />
@@ -179,7 +180,7 @@ export function PanelCobro({
                 <label className="pos-field-label" htmlFor="pos-monto-nequi">Nequi</label>
                 <div className="pos-money-field">
                   <span aria-hidden="true">$</span>
-                  <input id="pos-monto-nequi" type="number" inputMode="decimal"
+                  <InputNumero maxDigits={12} decimales={2} id="pos-monto-nequi" type="number" inputMode="decimal"
                     min="0" step="0.01" placeholder="Ej. 5000" required
                     value={montoNequi} disabled={deshabilitado}
                     onChange={(e) => setMontoNequi(e.target.value)} />

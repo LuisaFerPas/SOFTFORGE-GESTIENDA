@@ -1,3 +1,4 @@
+import { InputNumero } from '../../../../compartido/componentes/InputNumero.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Minus, Plus, RotateCcw, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import {
@@ -95,7 +96,7 @@ function LineaCarrito({ item, onCambiarCantidad, onEliminar, deshabilitado, form
           >
             <Minus size={16} />
           </button>
-          <input
+          <InputNumero maxDigits={8} decimales={0}
             type="number"
             inputMode="numeric"
             min="1"
