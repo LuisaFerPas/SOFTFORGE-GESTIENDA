@@ -57,6 +57,7 @@ export function inicializarEsquema() {
       monto_nequi REAL NOT NULL DEFAULT 0,
       monto_otro REAL NOT NULL DEFAULT 0,
       cambio REAL NOT NULL DEFAULT 0,
+      estado TEXT NOT NULL DEFAULT 'COMPLETADA',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (usuario_id) REFERENCES users(id)
     );
